@@ -343,8 +343,11 @@ class Component extends DCLogic {
     const inSection = (e) => s.section === 'All' || sectionOf(e.cat) === s.section;
     const matches = (e, f) => inSection(e) && (f === 'All' || (f === WAITING_FILTER ? e.status === 'waiting' : f === 'FAV' ? !!(s.likes || {})[e.id] : f.charAt(0) === '#' ? (e.tags || []).indexOf(f.slice(1)) >= 0 : e.cat === f));
     const shownList = entries.filter((e) => matches(e, s.filter));
-    const byDate = entries.slice().sort((a, b) => (a.date < b.date ? 1 : -1));
-    const byRating = (list) => list.slice().sort((a, b) => b.rating - a.rating || (a.date < b.date ? 1 : -1));
+    const stamp = (e) => e.at || (e.id > 1e12 ? e.id : 0);
+    const newer = (a, b) => (a.date !== b.date ? (a.date < b.date ? 1 : -1) : stamp(b) - stamp(a));
+    const byDate = entries.slice().sort(newer);
+    const byAdded = entries.slice().sort((a, b) => stamp(b) - stamp(a) || newer(a, b));
+    const byRating = (list) => list.slice().sort((a, b) => b.rating - a.rating || newer(a, b));
     const coverTile = (e, extra) => ({ cover: e.cover || '', noCover: !e.cover, title: e.title, label: 'Open ' + e.title, open: () => this.open(e.id), style: tile(e, extra) });
 
     // stacked section cards: the closed ones behind, the open one in front
@@ -605,8 +608,8 @@ class Component extends DCLogic {
         // stats
         const year = (latest ? latest.date : '2026').slice(0, 4);
         const stats = [[entries.length, 'Logged'], [entries.filter((e) => e.date.slice(0, 4) === year).length, 'This year'], [avg, 'Average']].map(([num, label], i) => ({ num, label, style: 'display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 4px;' + (i ? ' border-left: 1px solid rgba(30,35,65,0.14)' : '') }));
-        const featE = byDate.find((e) => BACKDROPS[e.title]);
-        const featured = featE ? { img: BACKDROPS[featE.title][0], focus: BACKDROPS[featE.title][1], title: featE.title, sub: featE.cat + ' · ' + featE.rating + ' ★ · ' + fmtDate(featE.date), label: 'Open ' + featE.title, open: () => this.open(featE.id) } : { img: '' };
+        const featE = byAdded.find((e) => BACKDROPS[e.title] || e.cover);
+        const featured = featE ? { img: BACKDROPS[featE.title] ? BACKDROPS[featE.title][0] : featE.cover, focus: BACKDROPS[featE.title] ? BACKDROPS[featE.title][1] : '50% 22%', title: featE.title, sub: featE.cat + ' · ' + featE.rating + ' ★ · ' + fmtDate(featE.date), label: 'Open ' + featE.title, open: () => this.open(featE.id) } : { img: '' };
         // diary calendar
         const cm = s.calMonth || month || isoDay(new Date()).slice(0, 7);
         const y = Number(cm.slice(0, 4)), m = Number(cm.slice(5, 7));
@@ -631,7 +634,7 @@ class Component extends DCLogic {
         const heroBack = heroE && BACKDROPS[heroE.title];
         const secAvg = pool.length ? (pool.reduce((a, e) => a + e.rating, 0) / pool.length).toFixed(1) : '0';
         const waitN = pool.filter((e) => e.status === 'waiting').length;
-        const sorted = (s.sortBy === 'rating' ? byRating(shownList) : shownList.slice().sort((a, b) => (a.date < b.date ? 1 : -1)));
+        const sorted = (s.sortBy === 'rating' ? byRating(shownList) : shownList.slice().sort(newer));
         const maxN = Math.max.apply(null, SECTION_NAMES.map((n) => entries.filter((e) => SECTIONS[n].subs.indexOf(e.cat) >= 0).length));
         const NAV = [['Home', 'Home', ICONS.Home], ['Shelves', 'Shelves', 'M4 5h4v14H4zM10 5h4v14h-4zM16 6l3.5-1 3 13.5-3.5 1z'], ['Log', 'Log', 'M12 5v14M5 12h14'], ['Diary', 'Diary', 'M5 5h14v15H5zM5 10h14M9 3v4M15 3v4'], ['Search', 'Search', 'M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM15.5 15.5L20 20']];
         const scrollTo = (id) => { try { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: 'auto' }); } catch (err) {} };
@@ -764,7 +767,7 @@ class Component extends DCLogic {
       add: () => {
         if (!s.title.trim()) { this.setState({ error: 'Give it a title first.' }); return; }
         if (!s.rating) { this.setState({ error: 'Pick a rating (half stars work too).' }); return; }
-        const e = { id: Date.now(), title: s.title.trim(), cat: s.sub, status: READS.indexOf(s.kind) < 0 ? s.status : undefined, rating: s.rating, date: s.date, note: s.note.trim(), cover: s.cover };
+        const e = { id: Date.now(), at: Date.now(), title: s.title.trim(), cat: s.sub, status: READS.indexOf(s.kind) < 0 ? s.status : undefined, rating: s.rating, date: s.date, note: s.note.trim(), cover: s.cover };
         this.setState({ entries: [e].concat(entries), title: '', note: '', rating: 0, error: '', section: 'All', filter: 'All', cover: '', searched: false, results: [] });
       },
       ...(() => {
@@ -1256,11 +1259,11 @@ class Component extends DCLogic {
               toTop(); return;
             }
             if (s.logAgainOf) {
-              const list2 = entries.map((x) => (x.id === s.logAgainOf ? Object.assign({}, x, { history: [{ date: x.date, rating: x.rating, note: x.note }].concat(x.history || []), date: s.date || TODAY, rating: s.rating, note: (s.note || '').trim(), status: isShow ? s.status : x.status }) : x));
+              const list2 = entries.map((x) => (x.id === s.logAgainOf ? Object.assign({}, x, { history: [{ date: x.date, rating: x.rating, note: x.note }].concat(x.history || []), at: Date.now(), date: s.date || TODAY, rating: s.rating, note: (s.note || '').trim(), status: isShow ? s.status : x.status }) : x));
               this.setState(Object.assign(clean, { entries: list2, logOpen: false, logStep: 'search', logQ: '', title: '', note: '', rating: 0, error: '', cover: '', openId: s.logAgainOf, logAgainOf: null, fromCurrent: null, fromWant: null }));
               toTop(); return;
             }
-            const e = { id: Date.now(), title: s.title.trim(), cat: sub, status: isShow ? s.status : undefined, rating: s.rating, date: s.date || TODAY, note: (s.note || '').trim(), cover: s.cover, tags: [], history: [] };
+            const e = { id: Date.now(), at: Date.now(), title: s.title.trim(), cat: sub, status: isShow ? s.status : undefined, rating: s.rating, date: s.date || TODAY, note: (s.note || '').trim(), cover: s.cover, tags: [], history: [] };
             this.setState(Object.assign(clean, { fromCurrent: null, fromWant: null }));
             this.setState({ entries: [e].concat(entries), logOpen: false, logStep: 'search', logQ: '', title: '', note: '', rating: 0, error: '', cover: '', section: 'All', filter: 'All', screen: '', openId: e.id });
             toTop();
