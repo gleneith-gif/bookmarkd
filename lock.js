@@ -72,7 +72,7 @@
   function cfg() { return load() || {}; }
 
   // A Shortcut link (#log, #diary...) keeps its page; otherwise unlocking always lands on the Home dashboard.
-  var fromLink = /^#(log|diary)/.test(location.hash);
+  var fromLink = /^#(log|diary|section-)/.test(location.hash);
   function home() {
     if (fromLink) { fromLink = false; return; }
     try { if (window.APP && window.APP.setState) { window.APP.setState({ logOpen: false, section: 'All', filter: 'All', openId: null, screen: '' }); window.scrollTo(0, 0); } } catch (e) {}
