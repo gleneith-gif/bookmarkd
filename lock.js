@@ -71,7 +71,13 @@
   function shake() { var d = $('.dots'); d.classList.remove('bad'); void d.offsetWidth; d.classList.add('bad'); }
   function cfg() { return load() || {}; }
 
-  function open() { root.classList.remove('bm-locked'); el.innerHTML = ''; }
+  // A Shortcut link (#log, #diary...) keeps its page; otherwise unlocking always lands on the Home dashboard.
+  var fromLink = /^#(log|diary)/.test(location.hash);
+  function home() {
+    if (fromLink) { fromLink = false; return; }
+    try { if (window.APP && window.APP.setState) { window.APP.setState({ logOpen: false, section: 'All', filter: 'All', openId: null, screen: '' }); window.scrollTo(0, 0); } } catch (e) {}
+  }
+  function open() { root.classList.remove('bm-locked'); el.innerHTML = ''; home(); }
 
   function showSetup() { mode = 'set1'; screen('Set a passcode', 'Pick 4 numbers to lock your log on this phone.'); }
   function showUnlock() {
