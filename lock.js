@@ -14,7 +14,7 @@
   function hash(salt, pin) {
     return crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + pin)).then(b64);
   }
-  var canBio = !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create);
+  var canBio = false; /* Face ID removed at Glen's request (2026-12-17) */
 
   var css = document.createElement('style');
   css.textContent =
@@ -54,7 +54,7 @@
   function screen(title, sub, extra) {
     var keys = '';
     [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(function (n) { keys += '<button data-k="' + n + '" aria-label="' + n + '">' + n + '</button>'; });
-    keys += (mode === 'unlock' && cfg().bio ? '<button class="ghost" data-act="bio" aria-label="Unlock with Face ID">Face ID</button>' : '<span></span>') +
+    keys += (mode === 'unlock' && false ? '<button class="ghost" data-act="bio" aria-label="Unlock with Face ID">Face ID</button>' : '<span></span>') +
       '<button data-k="0" aria-label="0">0</button><button class="ghost" data-act="del" aria-label="Delete">Delete</button>';
     el.innerHTML = '<img src="icon-192.png" alt="">' +
       '<h1>' + title + '</h1><p id="bm-sub">' + sub + '</p>' +
@@ -77,7 +77,7 @@
   function showUnlock() {
     mode = 'unlock';
     screen('Bookmark’d is locked', 'Enter your passcode.', '<button class="link" data-act="forgot">Forgot passcode?</button>');
-    if (cfg().bio) setTimeout(bio, 250);
+    if (false) setTimeout(bio, 250);
   }
   function showBioOffer() {
     mode = 'bio-offer';
@@ -89,8 +89,8 @@
     mode = 'forgot';
     el.innerHTML = '<img src="icon-192.png" alt=""><h1>Forgot passcode?</h1>' +
       '<p>Your log is only stored on this phone, so the passcode can’t be sent to you.' +
-      (cfg().bio ? ' Unlock with Face ID, then set a new passcode.' : ' The only way back in is to erase the log on this phone and start again.') + '</p>' +
-      '<div class="row">' + (cfg().bio ? '<button class="btn" data-act="bio-reset">Use Face ID</button>' : '<button class="btn" data-act="erase">Erase and start again</button>') +
+      (false ? ' Unlock with Face ID, then set a new passcode.' : ' The only way back in is to erase the log on this phone and start again.') + '</p>' +
+      '<div class="row">' + (false ? '<button class="btn" data-act="bio-reset">Use Face ID</button>' : '<button class="btn" data-act="erase">Erase and start again</button>') +
       '<button class="btn soft" data-act="back">Back</button></div>';
   }
 
