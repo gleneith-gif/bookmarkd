@@ -95,7 +95,8 @@
   }
 
   function digit(k) {
-    if (Date.now() < waitUntil) { sub('Too many tries. Wait a moment.'); return; }
+    var w = Math.max(waitUntil, cfg().wait || 0);
+    if (Date.now() < w) { sub('Too many tries. Wait ' + Math.ceil((w - Date.now()) / 1000) + ' seconds.'); return; }
     if (entry.length >= 4) return;
     entry += k; paint();
     if (entry.length === 4) setTimeout(done, 120);
@@ -115,10 +116,12 @@
     if (mode === 'unlock') {
       var c = cfg();
       hash(c.salt, pin).then(function (h) {
-        if (h === c.hash) { fails = 0; open(); return; }
-        fails++; shake(); entry = ''; paint();
-        if (fails >= 5) { waitUntil = Date.now() + 30000; fails = 0; sub('Too many tries. Wait 30 seconds.'); }
-        else sub('Wrong passcode. Try again.');
+        // Wrong tries are saved, so reloading the page doesn't reset the wait. Each 5 wrong tries doubles it (30s, 1m, 2m... up to 15m).
+        var c2 = cfg();
+        if (h === c.hash) { fails = 0; if (c2.fails || c2.wait) { delete c2.fails; delete c2.wait; save(c2); } open(); return; }
+        c2.fails = (c2.fails || 0) + 1; shake(); entry = ''; paint();
+        if (c2.fails % 5 === 0) { var secs = Math.min(900, 30 * Math.pow(2, c2.fails / 5 - 1)); c2.wait = Date.now() + secs * 1000; waitUntil = c2.wait; save(c2); sub('Too many tries. Wait ' + (secs < 60 ? secs + ' seconds.' : Math.round(secs / 60) + ' minutes.')); }
+        else { save(c2); sub('Wrong passcode. Try again.'); }
       });
     }
   }
