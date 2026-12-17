@@ -1429,4 +1429,20 @@ window.APP = mountDC(document.getElementById("app"), TEMPLATE, Component);
   setTimeout(go, 50);
 })();
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+/* Keep the app up to date: check for a new version on open and whenever the app comes back to the front.
+   When a new version takes over, reload once (unless you're in the middle of logging). */
+if ('serviceWorker' in navigator) {
+  const hadSW = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+    const check = () => { reg.update().catch(() => {}); };
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
+    check();
+  }).catch(() => {});
+  let reloaded = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadSW || reloaded) return;
+    const busy = window.APP && window.APP.state && window.APP.state.logOpen && window.APP.state.logStep !== 'search';
+    if (busy) return;
+    reloaded = true; location.reload();
+  });
+}
