@@ -718,10 +718,10 @@ class Component extends DCLogic {
         return {
           stats, featured,
           shelf: byDate.slice(0, 10).map(P),
-          topFour: (() => { const sp = topSpots(entries, s.topPicks, byRating); const half = Math.floor(Date.now() / 21600000) % 2; return ['Anime', 'Novel', 'Manga', 'Series'].map((n) => sp[n + ':' + half] || sp[n + ':' + (1 - half)]).filter(Boolean).map((g) => g.e ? Object.assign(P(g.e), { hasRating: true, sub: '' }) : {
+          topFour: (() => { const sp = topSpots(entries, s.topPicks, byRating); const half = Math.floor(Date.now() / 7200000) % 2; return ['Anime', 'Novel', 'Manga', 'Series'].map((n) => sp[n + ':' + half] || sp[n + ':' + (1 - half)]).filter(Boolean).map((g) => g.e ? Object.assign(P(g.e), { hasRating: true, sub: '' }) : {
             cover: g.ext.cover || '', noCover: !g.ext.cover, title: g.ext.title, rating: '', hasRating: false, sub: 'Not logged', label: g.ext.title + ', not logged yet', poster: POSTER({ title: g.ext.title, cat: g.ext.cat, cover: g.ext.cover }),
             open: () => { const c = g.ext; const k = (CATS[c.cat] || CATS['TV Series']).kind; const nb = typeof document !== 'undefined' && document.querySelector('nav button[aria-label="Search or log"]'); if (nb) nb.click(); setTimeout(() => this.setState({ logStep: 'preview', logManual: false, title: c.title, cover: c.cover || '', kind: k, sub: c.cat, error: '' }), 0); } }); })(),
-          topNote: 'Swaps every 6 hours',
+          topNote: 'Swaps every 2 hours',
           calTitle: LONG_MONTHS[m - 1] + ' ' + y, calCount: monthEntries.length + ' logged',
           calPrev: shift(-1), calNext: shift(1),
           weekdays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((n) => ({ n })), calCells: cells,
@@ -1318,7 +1318,7 @@ class Component extends DCLogic {
                 this._tlt = setTimeout(() => LIVE.search(qq, sc, (items) => { if (norm(this.state.topQ || '') === key) this.setState({ topLive: { q: key, sec: sc, items, loading: true } }); })
                   .then((items) => { if (norm(this.state.topQ || '') === key) this.setState({ topLive: { q: key, sec: sc, items, loading: false } }); }), 350); };
               return {
-                topHint: 'Two spots for each section. Home shows one from each section and swaps to the other every 6 hours. Tap a spot, then search any title, logged or not. An empty spot shows your best rated.',
+                topHint: 'Two spots for each section. Home shows one from each section and swaps to the other every 2 hours. Tap a spot, then search any title, logged or not. An empty spot shows your best rated.',
                 slots: TOP_KEYS.map((k) => { const n = k.split(':')[0]; const g = sp[k]; const on = slot === k; const name = n === 'Series' ? 'Show' : secLabel(n); const t = g ? (g.e ? g.e.title : g.ext.title) : '';
                   return { cover: g ? ((g.e ? g.e.cover : g.ext.cover) || '') : '', text: name + (g && !g.picked ? ' · auto' : ''), title: t || 'Nothing yet', label: name + ' spot ' + (k.slice(-1) === '0' ? '1' : '2') + (t ? ': ' + t : ', empty'), pressed: on ? 'true' : 'false', shadow: '0 1px 4px rgba(0,0,0,0.6)',
                     style: 'position: relative; display: flex; align-items: flex-end; aspect-ratio: 2 / 3; padding: 0; border-radius: 10px; overflow: hidden; cursor: pointer; font-family: inherit; text-align: left; color: #FFFFFF; border: 0; background: ' + (STACK_COLORS[n] || '#1E2341') + ';' + (on ? ' outline: 3px solid #D63A35; outline-offset: 2px;' : ''),
