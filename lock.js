@@ -94,9 +94,8 @@
   function showForgot() {
     mode = 'forgot';
     el.innerHTML = '<img src="icon-192.png" alt=""><h1>Forgot passcode?</h1>' +
-      '<p>Your log is only stored on this phone, so the passcode can’t be sent to you.' +
-      (false ? ' Unlock with Face ID, then set a new passcode.' : ' The only way back in is to erase the log on this phone and start again.') + '</p>' +
-      '<div class="row">' + (false ? '<button class="btn" data-act="bio-reset">Use Face ID</button>' : '<button class="btn" data-act="erase">Erase and start again</button>') +
+      '<p>You can set a new passcode. Your log stays on this phone and is not deleted.</p>' +
+      '<div class="row">' + (false ? '<button class="btn" data-act="bio-reset">Use Face ID</button>' : '<button class="btn" data-act="erase">Set a new passcode</button>') +
       '<button class="btn soft" data-act="back">Back</button></div>';
   }
 
@@ -170,8 +169,8 @@
     else if (a === 'back') showUnlock();
     else if (a === 'bio-reset') bio(function () { var c = cfg(); delete c.hash; delete c.salt; save(c); showSetup(); });
     else if (a === 'erase') {
-      if (b.getAttribute('data-sure')) { localStorage.clear(); location.reload(); }
-      else { b.setAttribute('data-sure', '1'); b.textContent = 'Tap again to erase everything'; }
+      if (b.getAttribute('data-sure')) { try { localStorage.removeItem(K); } catch (err) {} location.reload(); }
+      else { b.setAttribute('data-sure', '1'); b.textContent = 'Tap again to reset the passcode'; }
     }
   }
   function key(e) {
