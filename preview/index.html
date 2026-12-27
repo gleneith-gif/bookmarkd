@@ -45,7 +45,7 @@ header svg[viewBox="0 0 100 100"] path:first-of-type{transform-box:fill-box;tran
 .cine-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,19,42,.6) 0%,rgba(16,19,42,.05) 32%,rgba(16,19,42,.25) 58%,#10132A 100%)}
 .cine-word{position:absolute;left:-12px;bottom:40px;font-size:200px;font-weight:800;letter-spacing:-.06em;line-height:1;color:#D63A35;opacity:.16;white-space:nowrap}
 .curtain{position:absolute;top:0;bottom:0;width:14px;z-index:1;background:repeating-linear-gradient(90deg,#7A1A1F 0 3px,#B2282E 3px 8px,#8E1F24 8px 11px);box-shadow:0 0 18px rgba(0,0,0,.5)}
-.curtain.l{left:0;border-bottom-right-radius:60px 120px;transform-origin:0 0;animation:cineSway 7s ease-in-out infinite}.curtain.r{right:0;border-bottom-left-radius:60px 120px;transform-origin:100% 0;animation:cineSway 7s ease-in-out infinite reverse}
+.curtain.l{left:0;border-bottom-right-radius:60px 120px;}.curtain.r{right:0;border-bottom-left-radius:60px 120px;}
 @keyframes cineDrift{from{scale:1.02;translate:0 0}to{scale:1.1;translate:-2% 1%}}
 @keyframes cineSway{0%,100%{scale:1 1}50%{scale:1.15 1}}
 header,section,.cine-now{position:relative;z-index:2}

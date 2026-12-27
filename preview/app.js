@@ -1070,13 +1070,7 @@ class Component extends DCLogic {
             const topTabs = [['home', 'Home'], ['diary', 'Diary'], ['shelves', 'Shelves'], ['want', 'Want to']].map(([k, n]) => { const on = tabOn(k);
               return { name: n, sel: on ? 'true' : 'false',
                 pick: () => { const go = () => { const dir = Math.sign(['home', 'diary', 'shelves', 'want'].indexOf(k) - ['home', 'diary', 'shelves', 'want'].findIndex(tabOn)); this.setState({ screen: k === 'home' ? '' : k, section: 'All', filter: 'All', openId: null, logOpen: false }); toTop(); void dir; };
-                  if (tabOn(k) || matchMedia('(prefers-reduced-motion: reduce)').matches || !document.body.animate) return go();
-                  const c = document.createElement('div'); c.className = 'bm-curt'; c.innerHTML = '<i></i><i></i>'; document.body.appendChild(c);
-                  const [L, R] = c.children, E = 'cubic-bezier(.65,0,.35,1)';
-                  L.animate([{ translate: '-100% 0' }, { translate: '0 0' }], { duration: 230, easing: E, fill: 'forwards' });
-                  R.animate([{ translate: '100% 0' }, { translate: '0 0' }], { duration: 230, easing: E, fill: 'forwards' }).finished.then(() => { go();
-                    L.animate([{ translate: '0 0' }, { translate: '-100% 0' }], { duration: 360, delay: 60, easing: E, fill: 'forwards' });
-                    R.animate([{ translate: '0 0' }, { translate: '100% 0' }], { duration: 360, delay: 60, easing: E, fill: 'forwards' }).finished.then(() => c.remove()); }); },
+                  go(); },
                 style: 'min-height: 38px; padding: 0 4px; border: 0; border-radius: 10px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; background: transparent; color: ' + (on ? '#FFFFFF' : '#5F6178') }; });
             const tabI = ['home', 'diary', 'shelves', 'want'].findIndex(tabOn);
             const tabRib = 'translate: calc(' + Math.max(tabI, 0) + ' * (100% + 4px)) 0; opacity: ' + (tabI < 0 ? 0 : 1);
