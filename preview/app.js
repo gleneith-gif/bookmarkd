@@ -1648,3 +1648,22 @@ if ('serviceWorker' in navigator) {
     reloaded = true; location.reload();
   });
 }
+/* Keep the log safe: ask the phone to never clear this site's storage, and warn when the page is open
+   in a browser tab (or a mini browser inside another app), where iPhone may throw the log away. */
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+(function () {
+  const standalone = navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+  let hid = false; try { hid = sessionStorage.getItem('bookmarkd.keepHint') === '1'; } catch (e) {}
+  if (standalone || hid) return;
+  const show = () => {
+    if (document.getElementById('bm-keep')) return;
+    const b = document.createElement('div');
+    b.id = 'bm-keep'; b.setAttribute('role', 'note');
+    b.style.cssText = 'position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:9000;max-width:496px;margin:0 auto;display:flex;gap:10px;align-items:flex-start;padding:12px 12px 12px 14px;border-radius:14px;background:#1E2341;color:#F3EADB;font:500 13px/1.4 Outfit,system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.35);border-left:4px solid #D63A35';
+    b.innerHTML = '<span style="flex:1"><b style="display:block;font-size:14px;margin-bottom:2px">Your log may not be kept here</b>Open this page in Safari, tap Share, then \u201cAdd to Home Screen\u201d. Use that icon from now on.</span><button type="button" aria-label="Hide this note" style="flex:none;width:32px;height:32px;border:0;border-radius:99px;background:rgba(255,255,255,.12);color:#F3EADB;font-size:15px;cursor:pointer">\u2715</button>';
+    b.querySelector('button').onclick = () => { try { sessionStorage.setItem('bookmarkd.keepHint', '1'); } catch (e) {} b.remove(); };
+    document.body.appendChild(b);
+  };
+  const wait = () => (document.documentElement.classList.contains('bm-locked') ? setTimeout(wait, 800) : show());
+  setTimeout(wait, 1500);
+})();
