@@ -33,7 +33,7 @@ button:active > span:first-child:has(> img){rotate:-1.5deg;translate:0 2px}
 @media (hover:hover){button:hover > span:first-child:has(> img){translate:0 -4px;rotate:-1deg}}
 .bm-rib{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 20px) / 4);border-radius:10px;background:#D63A35;box-shadow:0 6px 14px rgba(214,58,53,.32);transition:translate .5s cubic-bezier(.2,.8,.2,1),opacity .3s;pointer-events:none}
 .bm-rib::after{content:"";position:absolute;left:50%;bottom:-9px;width:14px;height:12px;margin-left:-7px;background:#D63A35;clip-path:polygon(0 0,100% 0,100% 100%,50% 60%,0 100%);transition:translate .5s .08s cubic-bezier(.2,.8,.2,1)}
-[role=tab]{position:relative;z-index:1;transition:color .2s,scale .22s cubic-bezier(.2,.8,.2,1)}[role=tab][aria-selected=true]{transition:color .25s .22s,scale .22s cubic-bezier(.2,.8,.2,1)}
+[role=tab]{position:relative;z-index:1;transition:color .2s,scale .22s cubic-bezier(.2,.8,.2,1)}[role=tab][aria-selected=true]{transition:color .2s,scale .22s cubic-bezier(.2,.8,.2,1)}
 .bm-flag{position:absolute;top:0;right:12px;width:30px;padding:8px 0 14px;display:flex;flex-direction:column;align-items:center;gap:1px;background:#D63A35;color:#FFF7EC;font-size:13px;font-weight:700;line-height:1;clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%);box-shadow:0 4px 10px rgba(0,0,0,.3);animation:bmDrop .9s .35s cubic-bezier(.2,1.25,.3,1) both;font-variant-numeric:tabular-nums}
 .bm-flag small{font-size:10px}
 @keyframes bmDrop{from{translate:0 -110%}to{translate:0 0}}
@@ -54,7 +54,7 @@ bm-light{display:contents}
 header,section,.lb-now,.lb-sheet{position:relative;z-index:2}
 [role=tablist]{background:transparent!important;padding:0!important;gap:0!important;border-bottom:1px solid rgba(255,255,255,.1);border-radius:0!important}
 [role=tablist] [role=tab]{border-radius:0!important;min-height:40px!important}
-.bm-rib{top:auto!important;bottom:-1px!important;height:2px;border-radius:2px!important;box-shadow:none!important;left:0!important;width:25%!important}
+.bm-rib{top:auto!important;bottom:-1px!important;height:2px;border-radius:2px!important;box-shadow:none!important;left:0!important;width:25%!important;transition:translate .32s cubic-bezier(.2,.8,.2,1),opacity .2s!important}
 .bm-rib::after{display:none}
 [role=tab][aria-selected=true]{color:#FFFFFF!important}
 .lb-pill{pointer-events:auto;display:flex;align-items:center;gap:4px;padding:5px;border-radius:99px;background:rgba(31,37,48,.94);box-shadow:0 10px 26px rgba(0,0,0,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
